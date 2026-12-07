@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat - 7 Astro V4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#090d1b;color:white}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1100px;height:100dvh;margin:auto;display:flex;background:#10182b;overflow:hidden}
+.sidebar{width:320px;background:#121d33;border-right:1px solid #263450;display:flex;flex-direction:column}
+.brand{padding:22px;font-size:24px;font-weight:bold;color:#76baff}
+.brand span{color:#b78aff}
+.profile{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #293550}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:23px;background:#263b62;flex-shrink:0}
+.status{color:#64e6a3;font-size:12px;margin-top:4px}
+.search{padding:15px}
+.search input{width:100%;padding:12px;border-radius:12px;background:#202e49;border:1px solid #344563;color:white;outline:none}
+.contacts{overflow:auto;flex:1}
+.contact{display:flex;align-items:center;gap:12px;padding:14px 17px;cursor:pointer;border-bottom:1px solid #202d45}
+.contact:hover,.contact.active{background:#263c61}
+.contact-info{flex:1;min-width:0}
+.contact-info b{font-size:14px}
+.contact-info p{margin:5px 0 0;color:#aab8ce;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.footer{padding:12px;text-align:center;font-size:11px;color:#7084a5}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;padding:15px 18px;background:#15223b;border-bottom:1px solid #2b3b57;gap:12px}
+.top-info{flex:1}
+.top-info small{color:#63e5a5}
+.icon-btn{background:#253653;color:white;border-radius:10px;padding:10px}
+.chat-area{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(circle at 20% 20%,#24365b55,transparent 30%),radial-gradient(circle at 80% 70%,#49336b33,transparent 30%),#0d1528}
+.date{text-align:center;color:#8395b3;font-size:12px}
+.message{max-width:88%;padding:12px 15px;border-radius:15px;line-height:1.5;font-size:14px;background:#263753;align-self:flex-start;overflow-wrap:anywhere}
+.message.mine{background:linear-gradient(135deg,#456fcb,#7252c8);align-self:flex-end}
+.time{display:block;text-align:right;color:#d4dcef;font-size:10px;margin-top:5px}
+.keyword{font-size:10px;color:#9cc8ff;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff22}
+.image-search{
+ display:block;margin-top:12px;padding:12px;
+ background:#172a49;border:1px solid #668bd0;
+ border-radius:10px;color:#a9d0ff;
+ text-decoration:none;text-align:center;font-weight:bold;
+}
+.image-search:active{background:#304d79}
+.input-area{display:flex;gap:9px;padding:14px;background:#15223b;border-top:1px solid #293b59}
+.input-area input{flex:1;min-width:0;border:1px solid #344665;background:#202f4b;color:white;border-radius:12px;padding:13px;outline:none}
+.send{background:#6386ef;color:white;padding:0 20px;border-radius:12px;font-weight:bold}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:#a6b5cc;padding:20px}
+.menu-mobile{display:none}
+.login{position:fixed;inset:0;z-index:10;background:#090d1b;display:grid;place-items:center;padding:20px}
+.login-box{width:100%;max-width:360px;background:#172440;padding:30px;border-radius:22px;text-align:center;border:1px solid #35496d}
+.login-box h1{color:#7dbaff}
+.login-box input{width:100%;padding:14px;margin:15px 0;border-radius:10px;border:0;background:#263753;color:white}
+.login-box button{width:100%;padding:14px;background:#6286f0;color:white;border-radius:10px;font-weight:bold}
+.light .sidebar,.light .top,.light .input-area{background:#e4eaff;color:#17233d}
+.light .chat-area{background:#edf1fc;color:#17233d}
+.light .contact-info p{color:#52627d}
+.light .contact:hover,.light .contact.active{background:#d0dcf7}
+.light .message{background:#d9e3f8;color:#17233d}
+.light .message.mine{background:#718fe9;color:white}
+.light .input-area input,.light .search input{background:white;color:#17233d}
+@media(max-width:650px){
+ .sidebar{width:100%}
+ .main{width:100%;display:none}
+ .app.chat-open .sidebar{display:none}
+ .app.chat-open .main{display:flex}
+ .menu-mobile{display:block}
+ .message{max-width:90%}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+ <div class="login-box">
+  <div style="font-size:55px">🌌</div>
+  <h1>CHAT - 7 ASTRO</h1>
+  <p>Welcome to the Astro Universe</p>
+  <input id="username" placeholder="Masukkan nama kamu">
+  <button onclick="enterApp()">MASUK KE CHAT 🚀</button>
+  <p style="color:#879ab9;font-size:12px">Your universe. Your conversation.</p>
+ </div>
+</div>
+
+<div class="app" id="app">
+ <aside class="sidebar">
+  <div class="brand">CHAT - <span>7 ASTRO</span> ✦</div>
+  <div class="profile">
+   <div class="avatar">👤</div>
+   <div><b id="myname">Pengguna</b><div class="status">● Online</div></div>
+  </div>
+  <div class="search">
+   <input id="search" placeholder="🔍 Cari Astro..." oninput="searchContacts()">
+  </div>
+  <div class="contacts" id="contacts"></div>
+  <div class="footer">CHAT - 7 ASTRO • VERSION 4.0</div>
+ </aside>
+
+ <main class="main">
+  <div class="top">
+   <button class="icon-btn menu-mobile" onclick="back()">←</button>
+   <div class="avatar" id="headAvatar">🌟</div>
+   <div class="top-info">
+    <b id="headName">Pilih Astro</b><br>
+    <small id="headStatus">● Online</small>
+   </div>
+   <button class="icon-btn" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <div class="chat-area" id="messages">
+   <div class="empty">
+    <div>
+     <div style="font-size:65px">🚀</div>
+     <h2>Welcome to Astro!</h2>
+     <p>Pilih teman Astro untuk memulai percakapan.</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="input-area">
+   <button class="icon-btn" onclick="emoji()">😊</button>
+   <input id="msgInput" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+ </main>
+</div>
+
+<script>
+const astros=[
+ {id:0,name:"Astro Nova",emoji:"🌟",color:"#4c70bb",hello:"Halo! Aku Nova. Selamat datang di dunia Astro!"},
+ {id:1,name:"Astro Luna",emoji:"🌙",color:"#7459a9",hello:"Hai! Senang bertemu denganmu!"},
+ {id:2,name:"Astro Galaxy",emoji:"🌌",color:"#4356a4",hello:"Hey! Bagaimana kabarmu hari ini?"},
+ {id:3,name:"Astro Comet",emoji:"☄️",color:"#a05a56",hello:"Yo! Ada cerita menarik hari ini?"},
+ {id:4,name:"Astro Star",emoji:"⭐",color:"#92783d",hello:"Halo! Semoga harimu menyenangkan!"},
+ {id:5,name:"Astro Orion",emoji:"🪐",color:"#387d8b",hello:"Salam antariksa! Siap menjelajah?"},
+ {id:6,name:"Astro Nebula",emoji:"👾",color:"#8c4b99",hello:"Hai manusia! Aku Nebula!"}
+];
+
+let current=null;
+let username="Pengguna";
+let chats={};
+
+try{
+ chats=JSON.parse(localStorage.getItem("astroChats")||"{}");
+ if(!chats||typeof chats!=="object"||Array.isArray(chats))chats={};
+}catch(e){chats={}}
+
+let light=false;
+
+function save(){
+ try{localStorage.setItem("astroChats",JSON.stringify(chats))}
+ catch(e){console.warn("Penyimpanan penuh")}
+}
+
+function enterApp(){
+ let n=document.getElementById("username").value.trim();
+ if(!n){alert("Masukkan nama dulu!");return}
+ username=n;
+ document.getElementById("myname").textContent=username;
+ document.getElementById("login").style.display="none";
+ renderContacts();
+}
+
+function renderContacts(){
+ let el=document.getElementById("contacts");
+ el.innerHTML="";
+ astros.forEach(a=>{
+  let last=chats[a.id]?.slice(-1)[0]?.text||a.hello;
+  let div=document.createElement("div");
+  div.className="contact"+(current===a.id?" active":"");
+  div.onclick=()=>openChat(a.id);
+  let av=document.createElement("div");
+  av.className="avatar";
+  av.style.background=a.color;
+  av.textContent=a.emoji;
+  let info=document.createElement("div");
+  info.className="contact-info";
+  let b=document.createElement("b");
+  b.textContent=a.name;
+  let p=document.createElement("p");
+  p.textContent=last;
+  info.append(b,p);
+  div.append(av,info);
+  el.appendChild(div);
+ });
+}
+
+function openChat(id){
+ current=id;
+ let a=astros[id];
+ document.getElementById("app").classList.add("chat-open");
+ document.getElementById("headName").textContent=a.name;
+ document.getElementById("headAvatar").textContent=a.emoji;
+ document.getElementById("headAvatar").style.background=a.color;
+ document.getElementById("headStatus").textContent="● Online";
+ renderMessages();
+ renderContacts();
+}
+
+function renderMessages(){
+ let el=document.getElementById("messages");
+ let list=chats[current]||[];
+ el.innerHTML='<div class="date">✦ TODAY ✦</div>';
+ if(list.length===0){
+  addBubble(astros[current].hello,false,true);
+ }else{
+  list.forEach(m=>addBubble(m.text,m.mine,false,m.time,m.keyword,m.searchQuery));
+ }
+ el.scrollTop=el.scrollHeight;
+}
+
+function addBubble(text,mine,temporary=false,time=null,keyword=null,searchQuery=null){
+ let el=document.getElementById("messages");
+ let div=document.createElement("div");
+ div.className="message"+(mine?" mine":"");
+
+ let content=document.createElement("span");
+ content.textContent=text;
+
+ let stamp=document.createElement("span");
+ stamp.className="time";
+ stamp.textContent=time||now();
+
+ div.append(content,stamp);
+
+ if(keyword){
+  let tag=document.createElement("div");
+  tag.className="keyword";
+  tag.textContent="🔎 Kata terdeteksi: "+keyword.toUpperCase();
+  div.append(tag);
+ }
+
+ if(searchQuery){
+  let link=document.createElement("a");
+  link.className="image-search";
+  link.textContent="🖼️ LIHAT GAMBAR: "+searchQuery;
+  link.href=googleImageURL(searchQuery);
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  div.append(link);
+ }
+
+ el.appendChild(div);
+ if(!temporary)el.scrollTop=el.scrollHeight;
+}
+
+function now(){
+ return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+}
+
+function googleImageURL(query){
+ return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(query);
+}
+
+// DETEKSI PERMINTAAN GAMBAR
+function detectImageRequest(text){
+ let clean=text.trim();
+
+ const patterns=[
+  /\b(?:carikan|cari|tampilkan|lihatkan|tunjukkan|show|search)\s+(?:aku\s+)?(?:gambar|foto|images?)\s+(?:tentang\s+|dari\s+)?(.+)/i,
+  /\b(?:gambar|foto|images?)\s+(?:tentang\s+|dari\s+)?(.+)/i,
+  /\b(?:aku\s+mau\s+lihat|mau\s+lihat|ingin\s+melihat|lihat)\s+(?:gambar|foto)\s+(.+)/i
+ ];
+
+ for(const pattern of patterns){
+  const match=clean.match(pattern);
+  if(match){
+   let query=match[1]
+    .replace(/[.!?]+$/g,"")
+    .trim();
+
+   if(query.length>=2)return query;
+  }
+ }
+
+ return null;
+}
+
+function sendMessage(){
+ if(current===null){alert("Pilih Astro dulu!");return}
+
+ let input=document.getElementById("msgInput");
+ let text=input.value.trim();
+ if(!text)return;
+
+ if(!chats[current])chats[current]=[];
+
+ chats[current].push({
+  text:text,mine:true,time:now()
+ });
+
+ save();
+ input.value="";
+ renderMessages();
+ renderContacts();
+
+ let selected=current;
+ let imageQuery=detectImageRequest(text);
+
+ setTimeout(()=>{
+  if(imageQuery){
+   imageReply(imageQuery,selected);
+  }else{
+   reply(text,selected);
+  }
+ },700);
+}
+
+// BALASAN GAMBAR
+function imageReply(query,chatId){
+ if(!chats[chatId])chats[chatId]=[];
+
+ chats[chatId].push({
+  text:"Tentu! Aku menemukan permintaan gambarmu. Ini hasil pencarian untuk \""+query+"\". 🖼️",
+  mine:false,
+  time:now(),
+  keyword:"GAMBAR",
+  searchQuery:query
+ });
+
+ save();
+
+ if(current===chatId)renderMessages();
+ renderContacts();
+}
+
+// KAMUS ASTRO
+const dictionary={
+ sapaan:["halo","hai","hello","helo","hi","hey","hei","hallo"],
+ pagi:["selamat pagi"],
+ siang:["selamat siang"],
+ sore:["selamat sore"],
+ malam:["selamat malam"],
+ ngomong:["ngomong","bicara","berbicara","cerita","curhat"],
+ bertanya:["tanya","bertanya","nanya","pertanyaan"],
+ menemani:["temani","nemenin","menemani"],
+ suka:["suka","menyukai"],
+ aktivitas:["lagi apa","sedang apa","ngapain"],
+ kenalan:["siapa kamu","siapa dirimu","namamu","nama kamu"],
+ bantuan:["bantu","tolong","bantuan"],
+ game:["game","bermain","gaming"],
+ sedih:["sedih","galau","kecewa"],
+ senang:["senang","bahagia","gembira"],
+ makan:["makan","lapar","masakan","nasi"],
+ sekolah:["sekolah","guru","kelas","pelajaran"],
+ teman:["teman","sahabat","kawan"],
+ musik:["musik","lagu","nyanyi"],
+ tidur:["tidur","ngantuk","istirahat"],
+ galaksi:["galaksi","planet","bintang","angkasa","semesta"],
+ komputer:["komputer","laptop","keyboard"],
+ internet:["internet","wifi","website"],
+ bosan:["bosan","gabut","jenuh"],
+ hewan:["kucing","anjing","hewan","kelinci"],
+ bola:["bola","sepakbola","futsal"],
+ terima_kasih:["terima kasih","makasih","thanks"],
+ maaf:["maaf","sorry"]
+};
+
+const responses={
+ sapaan:"Halo juga! 👋 Senang bertemu denganmu! Ada yang ingin kamu ceritakan?",
+ pagi:"Selamat pagi! 🌞 Semoga harimu menyenangkan!",
+ siang:"Selamat siang! Bagaimana kabarmu hari ini?",
+ sore:"Selamat sore! Apa kegiatanmu hari ini?",
+ malam:"Selamat malam! 🌙 Masih ingin ngobrol denganku?",
+ ngomong:"Tentu! Aku siap mendengarkan kamu. Mau cerita apa? 😊",
+ bertanya:"Silakan! Apa yang ingin kamu tanyakan?",
+ menemani:"Tentu! Aku bisa menemanimu ngobrol di sini! 🌟",
+ suka:"Wah, terima kasih sudah berbagi cerita denganku! 😊",
+ aktivitas:"Aku sedang menemanimu ngobrol sekarang! 🚀",
+ kenalan:"Aku adalah Astro AI, teman ngobrolmu dari Chat - 7 Astro!",
+ bantuan:"Tentu! Apa yang bisa aku bantu?",
+ game:"Wah, kamu suka game juga? Game apa yang sedang kamu mainkan? 🎮",
+ sedih:"Ada apa? Kalau kamu mau, ceritakan kepadaku. Aku siap mendengarkan.",
+ senang:"Wah, ikut senang mendengarnya! Ada kabar baik apa? 😁",
+ makan:"Hehe, kamu mau makan apa hari ini? 🍔",
+ sekolah:"Bagaimana kegiatan sekolahmu hari ini? 📚",
+ teman:"Teman memang penting! Ada cerita tentang temanmu?",
+ musik:"Musik apa yang paling kamu suka? 🎵",
+ tidur:"Kalau sudah mengantuk, jangan lupa istirahat ya! 🌙",
+ galaksi:"Aku suka membicarakan alam semesta! 🌌",
+ komputer:"Kamu sedang menggunakan komputer atau laptop?",
+ internet:"Internet memang menghubungkan banyak hal! 🌐",
+ bosan:"Mau ngobrol tentang sesuatu yang seru? 🚀",
+ hewan:"Hewan apa yang paling kamu suka? 🐱",
+ bola:"Wah, kamu suka sepak bola? Tim favoritmu siapa? ⚽",
+ terima_kasih:"Sama-sama! Senang bisa menemanimu! 😊",
+ maaf:"Tidak apa-apa! Santai saja.",
+ tentang_ai:"Aku adalah Astro AI! Senang bisa ngobrol denganmu. 🌌",
+ tentang_pengguna:"Aku ingin mengenal ceritamu lebih banyak! 😄"
+};
+
+function normalizeText(text){
+ return text.toLowerCase().replace(/[.,!?;:()[\]"]/g," ").replace(/\s+/g," ").trim();
+}
+
+function hasWord(text,word){
+ return (" "+text+" ").includes(" "+word+" ");
+}
+
+function detectKeyword(text){
+ let lower=normalizeText(text);
+
+ if(["selamat pagi","selamat siang","selamat sore","selamat malam"].includes(lower)){
+  return lower.split(" ").pop();
+ }
+
+ if(["halo","hai","hello","helo","hi","hey","hei","hallo"].some(w=>hasWord(lower,w))){
+  return "sapaan";
+ }
+
+ let best=null;
+ let bestLength=0;
+
+ for(const [topic,words] of Object.entries(dictionary)){
+  if(["sapaan","pagi","siang","sore","malam"].includes(topic))continue;
+  for(const word of words){
+   if(lower.includes(word)&&word.length>bestLength){
+    best=topic;
+    bestLength=word.length;
+   }
+  }
+ }
+
+ let hasAku=["aku","saya","gue","gw","ku"].some(w=>hasWord(lower,w));
+ let hasKamu=["kamu","anda","lu","elo","dirimu","mu"].some(w=>hasWord(lower,w));
+
+ if(best)return best;
+ if(hasAku&&hasKamu)return "ngomong";
+ if(hasKamu)return "tentang_ai";
+ if(hasAku)return "tentang_pengguna";
+
+ return null;
+}
+
+function reply(text,chatId){
+ if(!chats[chatId])chats[chatId]=[];
+
+ let detected=detectKeyword(text);
+ let answer=responses[detected];
+
+ if(!answer){
+  const fallback=[
+   "Oh begitu! Ceritakan lebih banyak dong 😄",
+   "Menarik sekali! Lalu bagaimana?",
+   "Aku mendengarkanmu! 👀",
+   "Wah, aku ingin tahu lebih banyak!",
+   "Bisa kamu jelaskan sedikit lagi?",
+   "Hmm, aku paham. Lanjutkan ya!"
+  ];
+  answer=fallback[Math.floor(Math.random()*fallback.length)];
+ }
+
+ chats[chatId].push({
+  text:answer,mine:false,time:now(),
+  keyword:detected||"Tidak ditemukan"
+ });
+
+ save();
+ if(current===chatId)renderMessages();
+ renderContacts();
+}
+
+function searchContacts(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".contact").forEach((el,i)=>{
+  el.style.display=astros[i].name.toLowerCase().includes(q)?"flex":"none";
+ });
+}
+
+function emoji(){
+ let input=document.getElementById("msgInput");
+ input.value+=" 😊";
+ input.focus();
+}
+
+function back(){
+ document.getElementById("app").classList.remove("chat-open");
+}
+
+function toggleTheme(){
+ light=!light;
+ document.body.classList.toggle("light",light);
+}
+</script>
+</body>
+  </html>
+    
